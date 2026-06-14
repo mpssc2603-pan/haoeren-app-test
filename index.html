@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>好額人｜存錢還債倒數 APP</title>
+  <meta name="description" content="好額人：每天少花一點，慢慢變有錢。收入、支出、存錢、還債，本機保存、匯入備份、CSV、JSON、HTML視覺報表。">
+  <meta name="theme-color" content="#eaf4ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="好額人">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css?v=0.4.0">
+</head>
+<body data-theme="light">
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+  <div class="ambient ambient-c"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-mark">額</div>
+        <div>
+          <h1>好額人</h1>
+          <p>每天少花一點，慢慢變有錢。</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="themeBtn" class="icon-btn" aria-label="切換主題">◐</button>
+        <button id="settingsBtn" class="icon-btn" aria-label="設定">⚙</button>
+      </div>
+    </header>
+
+    <main class="home-main">
+      <section class="control-strip glass">
+        <button id="orderBtn" class="soft-btn">首頁順序</button>
+        <button id="exportBtn" class="soft-btn">匯出</button>
+      </section>
+
+      <section id="mainCards" class="main-cards" aria-label="主要財務卡片"></section>
+
+      <section id="summaryCard" class="summary-card glass" role="button" tabindex="0" aria-label="查看本月摘要明細">
+        <div class="summary-head">
+          <div>
+            <h2>本月摘要</h2>
+            <p id="summaryHint">本月已花、本月剩餘、本月已存、本月已還</p>
+          </div>
+          <button class="chev-btn" data-detail="summary" aria-label="查看本月摘要">›</button>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-item blue">
+            <span>本月已花</span>
+            <b id="monthSpent">NT$ 0</b>
+          </div>
+          <div class="summary-item purple">
+            <span>本月剩餘</span>
+            <b id="monthRemaining">NT$ 0</b>
+          </div>
+          <div class="summary-item green">
+            <span>本月已存</span>
+            <b id="monthSaved">NT$ 0</b>
+          </div>
+          <div class="summary-item orange">
+            <span>本月已還</span>
+            <b id="monthRepaid">NT$ 0</b>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="quick-actions glass" aria-label="快速新增">
+    <button data-open-type="income" class="qa blue"><span>＋</span>收入</button>
+    <button data-open-type="expense" class="qa orange"><span>－</span>支出</button>
+    <button data-open-type="saving" class="qa green"><span>◎</span>存錢</button>
+    <button data-open-type="repay" class="qa red"><span>✓</span>還債</button>
+  </nav>
+
+  <div id="entrySheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="新增或編輯紀錄">
+    <div class="sheet-card glass">
+      <div class="section-title">
+        <div>
+          <h2 id="entryTitle">新增紀錄</h2>
+          <p id="entrySub">金額、分類、儲存；越快越能持續。</p>
+        </div>
+        <button id="entryCloseBtn" class="icon-btn" type="button">×</button>
+      </div>
+
+      <input id="editingRecordId" type="hidden">
+
+      <div class="type-tabs" aria-label="選擇動作">
+        <button type="button" data-type-tab="income">收入</button>
+        <button type="button" data-type-tab="expense">支出</button>
+        <button type="button" data-type-tab="saving">存錢</button>
+        <button type="button" data-type-tab="repay">還債</button>
+      </div>
+
+      <label class="amount-label">金額
+        <input id="entryAmount" class="money-input" type="number" inputmode="decimal" min="0" placeholder="例：350">
+      </label>
+
+      <input id="entryType" type="hidden" value="expense">
+
+      <div class="category-block">
+        <div class="mini-label">分類</div>
+        <div id="categoryChips" class="chips"></div>
+
+        <details id="moreCategoryBox" class="more-box">
+          <summary>更多分類 / 自訂</summary>
+          <select id="entryCategorySelect"></select>
+          <input id="customCategory" placeholder="自訂分類，可空白">
+        </details>
+
+        <p id="repayCardHint" class="context-hint hidden">信用卡還債只記「以前欠下的卡債」。如果本月刷卡消費已經記成支出，繳卡費時不要再重複記一次。</p>
+      </div>
+
+      <div class="two-col compact">
+        <label>日期
+          <input id="entryDate" type="date">
+        </label>
+        <label>備註
+          <input id="entryNote" placeholder="備註可不填">
+        </label>
+      </div>
+
+      <button id="saveEntryBtn" class="primary-btn">儲存</button>
+      <p class="hint">按「編輯」會直接進入修改頁。按 × 代表取消，不會覆蓋原資料。</p>
+    </div>
+  </div>
+
+  <div id="detailSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="明細紀錄">
+    <div class="sheet-card glass detail-card">
+      <div class="section-title">
+        <div>
+          <h2 id="detailTitle">明細紀錄</h2>
+          <p id="detailSub">可在這裡編輯或刪除紀錄。</p>
+        </div>
+        <button class="icon-btn close-sheet" data-close="detailSheet">×</button>
+      </div>
+
+      <div id="detailStats" class="detail-stats"></div>
+      <div id="detailRecords" class="detail-records empty">目前沒有紀錄。</div>
+    </div>
+  </div>
+
+  <div id="settingsSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="設定">
+    <div class="sheet-card glass">
+      <div class="section-title">
+        <div>
+          <h2>設定</h2>
+          <p>第一版只保留必要設定。</p>
+        </div>
+        <button class="icon-btn close-sheet" data-close="settingsSheet">×</button>
+      </div>
+
+      <div class="segmented">
+        <button id="lightModeBtn" type="button" data-theme-choice="light">淺色透明</button>
+        <button id="darkModeBtn" type="button" data-theme-choice="dark">深色高級</button>
+      </div>
+
+      <label>首頁第一張卡片
+        <select id="cardOrder">
+          <option value="debt-first">還債優先：還剩負債在上</option>
+          <option value="saving-first">存錢優先：已存下來在上</option>
+        </select>
+      </label>
+
+      <div class="two-col">
+        <label>初始已存金額
+          <input id="baseSavings" type="number" inputmode="decimal" placeholder="開始使用前已存多少">
+        </label>
+        <label>存錢目標
+          <input id="savingTarget" type="number" inputmode="decimal" placeholder="例如 1000000">
+        </label>
+      </div>
+
+      <div class="two-col">
+        <label>原始負債
+          <input id="debtOriginal" type="number" inputmode="decimal" placeholder="一開始總共欠多少">
+        </label>
+        <label>起始剩餘負債
+          <input id="debtRemainingBase" type="number" inputmode="decimal" placeholder="開始使用時還欠多少">
+        </label>
+      </div>
+
+      <div class="two-col">
+        <label>月初可用金額
+          <input id="monthlyBudget" type="number" inputmode="decimal" placeholder="不含後來新增收入">
+        </label>
+        <label>每月預計還款
+          <input id="monthlyRepayPlan" type="number" inputmode="decimal" placeholder="用來估無債倒數">
+        </label>
+      </div>
+
+      <button id="saveSettingsBtn" class="primary-btn">儲存設定</button>
+      <button id="clearBtn" class="secondary-btn danger-outline">清空所有紀錄</button>
+      <p class="hint">月初可用金額是「這個月一開始準備拿來生活的錢」，不要再重複填本月後來新增的薪資。</p>
+    </div>
+  </div>
+
+  <div id="exportSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="匯出資料">
+    <div class="sheet-card glass">
+      <div class="section-title">
+        <div>
+          <h2>匯出資料</h2>
+          <p>不做 Excel，先用穩定、好保存的格式。</p>
+        </div>
+        <button class="icon-btn close-sheet" data-close="exportSheet">×</button>
+      </div>
+      <button id="exportJsonBtn" class="primary-btn">完整備份 JSON</button>
+      <button id="importJsonBtn" class="secondary-btn">匯入 JSON 備份</button>
+      <input id="importJsonInput" type="file" accept="application/json,.json" hidden>
+      <button id="exportCsvBtn" class="secondary-btn">交易明細 CSV</button>
+      <button id="exportHtmlBtn" class="secondary-btn">視覺報表 HTML</button>
+      <p class="hint">JSON 可備份與匯入；CSV 可用 Excel/Google Sheets 開；HTML 可看圖表與分類分析。</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js?v=0.4.0"></script>
+</body>
+</html>

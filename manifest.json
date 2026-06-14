@@ -1,0 +1,27 @@
+{
+  "name": "好額人｜存錢還債倒數 APP",
+  "short_name": "好額人",
+  "description": "每天少花一點，慢慢變有錢。收入、支出、存錢、還債，本機保存、匯入備份、CSV、JSON、HTML視覺報表。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eef7ff",
+  "theme_color": "#eaf4ff",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
